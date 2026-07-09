@@ -142,7 +142,9 @@ public class AgentCore {
             RetrievalContext rc = retrievalEngine.retrieve(dynamicIntents, 5);
             List<RetrievedChunk> chunks = new ArrayList<>();
             if (rc.getIntentChunks() != null) {
-                for (var entry : rc.getIntentChunks().entrySet()) chunks.addAll(entry.getValue());
+                for (var entry : rc.getIntentChunks().entrySet()) {
+                    chunks.addAll(entry.getValue());
+                }
             }
             if (chunks.isEmpty()) return "检索结果为空，请尝试其他关键词。";
 

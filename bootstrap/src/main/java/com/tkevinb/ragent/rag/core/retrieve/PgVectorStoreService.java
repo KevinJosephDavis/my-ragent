@@ -73,10 +73,16 @@ public class PgVectorStoreService implements VectorStoreService {
                     "SELECT id, content, 1 - (embedding <=> ?::vector) AS score FROM t_knowledge_chunk_vector " +
                             "WHERE enabled = 1 AND deleted = 0 AND embedding IS NOT NULL " +
                             "ORDER BY embedding <=> ?::vector LIMIT ?",
-                    ps -> { ps.setString(1, vecStr); ps.setString(2, vecStr); ps.setInt(3, topK); },
+                    ps -> {
+                        ps.setString(1, vecStr);
+                        ps.setString(2, vecStr);
+                        ps.setInt(3, topK);
+                        },
                     (rs, rn) -> new Row(rs.getLong("id"), rs.getString("content"), rs.getDouble("score"))
             );
-            if (rows.isEmpty()) { log.info("PGVector: query='{}', 无结果", query); return List.of(); }
+            if (rows.isEmpty()) {
+                log.info("PGVector: query='{}', 无结果", query); return List.of();
+            }
             log.info("PGVector: query='{}', 返回 {} 条, 最高分={}", query, rows.size(), String.format("%.2f", rows.get(0).score));
             return rows.stream().map(r -> RetrievedChunk.builder().id(String.valueOf(r.id)).text(r.content).score((float) r.score).build()).toList();
         } catch (Exception e) {

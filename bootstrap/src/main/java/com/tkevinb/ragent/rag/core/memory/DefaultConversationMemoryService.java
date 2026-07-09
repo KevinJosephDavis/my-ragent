@@ -86,8 +86,10 @@ public class DefaultConversationMemoryService implements ConversationMemoryServi
 
         ConversationMessageBO bo = ConversationMessageBO.builder()
                 .conversationId(conversationId).userId(userId)
-                .role(message.getRole().name().toLowerCase()).content(message.getContent())
-                .thinkingContent(message.getThinkingContent()).thinkingDuration(message.getThinkingDuration())
+                .role(message.getRole().name().toLowerCase())
+                .content(message.getContent())
+                .thinkingContent(message.getThinkingContent())
+                .thinkingDuration(message.getThinkingDuration())
                 .build();
         try {
             String msgId = messageService.addMessage(bo);

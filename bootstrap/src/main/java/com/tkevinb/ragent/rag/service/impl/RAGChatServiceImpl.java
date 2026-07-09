@@ -72,7 +72,9 @@ public class RAGChatServiceImpl implements RAGChatService {
             callback.onError(e);
         } finally {
             if (locked && lock.isHeldByCurrentThread()) {
-                try { lock.unlock(); } catch (Exception ignored) {}
+                try {
+                    lock.unlock();
+                } catch (Exception ignored) {}
             }
         }
     }

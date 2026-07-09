@@ -49,7 +49,9 @@ public class BgeRerankService {
         JsonArray docs = new JsonArray();
         for (RetrievedChunk c : candidates) {
             String text = c.getText();
-            if (text != null && text.length() > 400) text = text.substring(0, 400);
+            if (text != null && text.length() > 400) {
+                text = text.substring(0, 400);
+            }
             docs.add(text != null ? text : "");
         }
         body.add("documents", docs);
@@ -62,7 +64,9 @@ public class BgeRerankService {
                     .build();
 
             try (Response resp = client.newCall(req).execute()) {
-                if (!resp.isSuccessful()) return candidates;
+                if (!resp.isSuccessful()) {
+                    return candidates;
+                }
                 JsonObject result = JsonParser.parseString(resp.body().string()).getAsJsonObject();
                 JsonArray results = result.getAsJsonArray("results");
 

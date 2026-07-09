@@ -74,7 +74,10 @@ public class RetrievalEngine {
                 hasMcp = true;
                 String toolId = ns.getNode().getMcpToolId();
                 Tool tool = toolRegistry.get(toolId);
-                if (tool == null) { log.warn("MCP 工具不存在: {}", toolId); continue; }
+                if (tool == null) {
+                    log.warn("MCP 工具不存在: {}", toolId);
+                    continue;
+                }
                 Map<String, Object> params = mcpExtractor.extract(q, tool);
                 String result = tool.execute(params);
                 mcpResults.add(result);
@@ -88,7 +91,8 @@ public class RetrievalEngine {
 
             // ==== 并行调用所有检索通道 ====
             List<CompletableFuture<List<RetrievedChunk>>> futures = channels.stream()
-                    .map(ch -> CompletableFuture.supplyAsync(() -> ch.search(q, k), retrieveExecutor))
+                    .map(ch -> CompletableFuture.supplyAsync(
+                            () -> ch.search(q, k), retrieveExecutor))
                     .toList();
             List<List<RetrievedChunk>> allResults = futures.stream()
                     .map(CompletableFuture::join)
@@ -178,7 +182,10 @@ public class RetrievalEngine {
         for (int i = 1; i < chunks.size(); i++) {
             boolean dup = false;
             for (RetrievedChunk kept : result) {
-                if (textOverlap(chunks.get(i).getText(), kept.getText()) > 0.7) { dup = true; break; }
+                if (textOverlap(chunks.get(i).getText(), kept.getText()) > 0.7) {
+                    dup = true;
+                    break;
+                }
             }
             if (!dup) result.add(chunks.get(i));
         }
@@ -187,9 +194,14 @@ public class RetrievalEngine {
 
     private double textOverlap(String a, String b) {
         Set<String> ta = new HashSet<>(), tb = new HashSet<>();
-        for (int i = 0; i < a.length() - 1; i++) ta.add(a.substring(i, i + 2));
-        for (int i = 0; i < b.length() - 1; i++) tb.add(b.substring(i, i + 2));
-        Set<String> isect = new HashSet<>(ta); isect.retainAll(tb);
+        for (int i = 0; i < a.length() - 1; i++) {
+            ta.add(a.substring(i, i + 2));
+        }
+        for (int i = 0; i < b.length() - 1; i++) {
+            tb.add(b.substring(i, i + 2));
+        }
+        Set<String> isect = new HashSet<>(ta);
+        isect.retainAll(tb);
         return (double) isect.size() / Math.min(ta.size(), tb.size());
     }
 
